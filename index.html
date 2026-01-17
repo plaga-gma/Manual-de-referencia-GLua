@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentación GLua - Modern Reference</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Paleta inspirada en la imagen de referencia (ULX Theme) */
+            --bg-body: #050510; /* Fondo muy oscuro, casi negro/azul */
+            --bg-glow: radial-gradient(circle at 50% -20%, #2e1065 0%, #0f172a 40%, #020617 100%);
+            
+            --card-bg: #111827; /* Fondo de las tarjetas */
+            --card-border: #1f2937; /* Borde sutil */
+            --card-hover: #1f2937;
+            
+            --primary: #818cf8; /* Color acento (Indigo/Violeta) */
+            --primary-glow: rgba(129, 140, 248, 0.15);
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            
+            --code-bg: #0b0f19;
+            --code-txt: #e2e8f0;
+            
+            /* Syntax Highlighting Colors */
+            --syn-kw: #c678dd;  /* Purple */
+            --syn-func: #61afef; /* Blue */
+            --syn-str: #98c379; /* Green */
+            --syn-num: #d19a66; /* Orange */
+            --syn-com: #5c6370; /* Grey comment */
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-body);
+            background-image: var(--bg-glow);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* --- Layout --- */
+        .wrapper {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            gap: 40px;
+        }
+
+        /* --- Sidebar Navigation --- */
+        aside {
+            width: 260px;
+            flex-shrink: 0;
+            position: sticky;
+            top: 20px;
+            height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding-right: 10px;
+            display: none; /* Oculto en móbiles, visible en desktop */
+        }
+
+        @media(min-width: 1024px) { aside { display: block; } }
+
+        nav h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        nav ul { list-style: none; padding: 0; }
+        nav li { margin-bottom: 4px; }
+        
+        nav a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        nav a:hover, nav a.active {
+            background: rgba(255,255,255,0.05);
+            color: var(--primary);
+        }
+
+        nav a.sub { padding-left: 24px; font-size: 0.85rem; }
+
+        /* --- Main Content --- */
+        main { flex-grow: 1; min-width: 0; }
+
+        /* --- Hero / Header Section --- */
+        .hero {
+            text-align: center;
+            padding: 60px 20px 40px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(129, 140, 248, 0.1);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            border: 1px solid rgba(129, 140, 248, 0.2);
+        }
+
+        h1.main-title {
+            font-size: 3rem;
+            margin: 0 0 10px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        p.subtitle { color: var(--text-muted); font-size: 1.1rem; }
+
+        /* --- Search Bar (Imitando la imagen) --- */
+        .search-container {
+            max-width: 600px;
+            margin: 30px auto 50px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            background: #0f1219;
+            border: 1px solid #2d3748;
+            padding: 16px 20px 16px 50px;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-dim);
+        }
+
+        /* --- Cards / Sections (Estilo ULX) --- */
+        .doc-section {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .doc-section:hover {
+            border-color: #374151;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.3);
+        }
+
+        .doc-header {
+            background: rgba(255,255,255,0.02);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            cursor: pointer; /* Preparado para colapsar si se quisiera JS */
+        }
+
+        .doc-header h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .doc-header h2 i {
+            color: var(--primary);
+            background: rgba(129, 140, 248, 0.1);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .doc-content {
+            padding: 25px;
+        }
+
+        /* --- Content Typography & Elements --- */
+        h3, h4 { color: var(--text-main); margin-top: 30px; margin-bottom: 15px; }
+        p { color: var(--text-muted); margin-bottom: 15px; }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 20px 0;
+            font-size: 0.95rem;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--card-border);
+            text-align: left;
+        }
+
+        th {
+            background: rgba(0,0,0,0.2);
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        td { color: var(--text-muted); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+
+        /* Code Blocks */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 20px 0;
+            position: relative;
+        }
+        
+        /* Pequeña etiqueta "LUA" en el bloque de código */
+        pre::before {
+            content: "LUA";
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #1f2937;
+            color: #64748b;
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-bottom-left-radius: 6px;
+            font-weight: bold;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+            font-size: 0.9rem;
+        }
+
+        p code, td code {
+            background: rgba(255,255,255,0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #d1d5db;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* Syntax Colors */
+        .kw { color: var(--syn-kw); }
+        .str { color: var(--syn-str); }
+        .fn { color: var(--syn-func); }
+        .com { color: var(--syn-com); font-style: italic; }
+        .num { color: var(--syn-num); }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--card-border);
+            margin-top: 40px;
+        }
+
+        /* Utilities */
+        .hidden { display: none !important; }
+        .highlight { background: rgba(129, 140, 248, 0.2); color: white; }
+
+        @media(max-width: 768px) {
+            .wrapper { padding: 10px; flex-direction: column; }
+            h1.main-title { font-size: 2rem; }
+            .doc-content { padding: 15px; }
+        }
+        
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <div class="badge">UPDATED 2026</div>
+        <h1 class="main-title">Guía de Comandos GLua</h1>
+        <p class="subtitle">Referencia rápida de desarrollo para Garry's Mod</p>
+
+        <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="search-input" id="searchInput" placeholder="Buscar función, hook o concepto (ej. 'Player', 'hook.Add')...">
+        </div>
+    </header>
+
+    <div class="wrapper">
+        <aside>
+            <nav>
+                <h3>Navegación</h3>
+                <ul>
+                    <li><a href="#intro">1. Introducción</a></li>
+                    <li><a href="#basics">2. Conceptos Básicos</a></li>
+                    <li><a href="#types" class="sub">2.1 Tipos de Datos</a></li>
+                    <li><a href="#ops" class="sub">2.2 Operadores</a></li>
+                    <li><a href="#flow" class="sub">2.3 Control de Flujo</a></li>
+                    <li><a href="#folders">3. Estructura</a></li>
+                    <li><a href="#realms">4. Estados (Realms)</a></li>
+                    <li><a href="#globals">5. Funciones Globales</a></li>
+                    <li><a href="#libs">6. Librerías</a></li>
+                    <li><a href="#classes">7. Clases</a></li>
+                    <li><a href="#hooks">8. Hooks</a></li>
+                    <li><a href="#enums">9. Enumeraciones</a></li>
+                    <li><a href="#structs">10. Estructuras</a></li>
+                    <li><a href="#vgui">11. VGUI / Derma</a></li>
+                    <li><a href="#draw">12. Renderizado</a></li>
+                    <li><a href="#3d2d">13. 3D2D</a></li>
+                    <li><a href="#cmds">14. Comandos</a></li>
+                    <li><a href="#utils">15. Utilidades</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main id="contentArea">
+
+            <div class="doc-section" id="intro">
+                <div class="doc-header">
+                    <h2><i class="fas fa-book"></i> 1. Introducción a GLua</h2>
+                </div>
+                <div class="doc-content">
+                    <p>GLua (Garry's Mod Lua) es la versión modificada de Lua 5.1 utilizada en Garry's Mod. Permite crear scripts, addons, gamemodes, entidades, armas y más.</p>
+                    <ul>
+                        <li>Basado en Lua 5.1 con extensiones propias.</li>
+                        <li>Sistema de hooks para interceptar eventos del juego.</li>
+                        <li>Librerías especializadas para renderizado, networking, física, etc.</li>
+                        <li>Integración completa con Source Engine.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="doc-section" id="basics">
+                <div class="doc-header">
+                    <h2><i class="fas fa-code"></i> 2. Conceptos Básicos</h2>
+                </div>
+                <div class="doc-content">
+                    <h3 id="types">2.1 Tipos de Datos</h3>
+                    <table>
+                        <tr><th>Tipo</th><th>Descripción</th><th>Ejemplo</th></tr>
+                        <tr><td>nil</td><td>Valor nulo/inexistente</td><td><code><span class="kw">local</span> x = <span class="kw">nil</span></code></td></tr>
+                        <tr><td>boolean</td><td>Verdadero o falso</td><td><code><span class="kw">local</span> activo = <span class="kw">true</span></code></td></tr>
+                        <tr><td>number</td><td>Números</td><td><code><span class="kw">local</span> num = <span class="num">3.14</span></code></td></tr>
+                        <tr><td>string</td><td>Texto</td><td><code><span class="kw">local</span> txt = <span class="str">"hola"</span></code></td></tr>
+                        <tr><td>table</td><td>Tablas/arrays</td><td><code><span class="kw">local</span> t = {<span class="num">1</span>, <span class="num">2</span>}</code></td></tr>
+                        <tr><td>Entity</td><td>Entidades</td><td><code><span class="kw">local</span> ent = <span class="fn">Entity</span>(<span class="num">1</span>)</code></td></tr>
+                        <tr><td>Vector</td><td>Vectores 3D</td><td><code><span class="kw">local</span> v = <span class="fn">Vector</span>(<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>)</code></td></tr>
+                    </table>
+
+                    <h3 id="flow">2.3 Control de Flujo</h3>
+                    <pre><code><span class="com">-- Condicionales</span>
+<span class="kw">if</span> condicion <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="str">"Verdadero"</span>)
+<span class="kw">elseif</span> otra <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="str">"Otra"</span>)
+<span class="kw">else</span>
+    <span class="fn">print</span>(<span class="str">"Falso"</span>)
+<span class="kw">end</span>
+
+<span class="com">-- Bucles</span>
+<span class="kw">for</span> i = <span class="num">1</span>, <span class="num">10</span> <span class="kw">do</span> <span class="fn">print</span>(i) <span class="kw">end</span>
+<span class="kw">for</span> k, v <span class="kw">in</span> <span class="fn">pairs</span>(tabla) <span class="kw">do</span> <span class="fn">print</span>(k, v) <span class="kw">end</span></code></pre>
+                </div>
+            </div>
+
+            <div class="doc-section" id="folders">
+                <div class="doc-header">
+                    <h2><i class="fas fa-folder-open"></i> 3. Estructura de Carpetas</h2>
+                </div>
+                <div class="doc-content">
+                    <table>
+                        <tr><th>Carpeta (garrysmod/...)</th><th>Descripción</th></tr>
+                        <tr><td>lua/autorun/</td><td>Ejecuta en SHARED (cliente y servidor) al inicio.</td></tr>
+                        <tr><td>lua/autorun/client/</td><td>Ejecuta solo en CLIENTE al inicio.</td></tr>
+                        <tr><td>lua/autorun/server/</td><td>Ejecuta solo en SERVIDOR al inicio.</td></tr>
+                        <tr><td>lua/entities/</td><td>Entidades scripted (SENTs).</td></tr>
+                        <tr><td>lua/weapons/</td><td>Armas scripted (SWEPs).</td></tr>
+                        <tr><td>gamemodes/[nombre]/</td><td>Gamemodes personalizados.</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="doc-section" id="realms">
+                <div class="doc-header">
+                    <h2><i class="fas fa-server"></i> 4. Estados (Realms)</h2>
+                </div>
+                <div class="doc-content">
+                    <table>
+                        <tr><th>Realm</th><th>Descripción</th></tr>
+                        <tr><td style="color:#f87171; font-weight:bold;">SERVER</td><td>Lógica central, base de datos, autoridad.</td></tr>
+                        <tr><td style="color:#4ade80; font-weight:bold;">CLIENT</td><td>Renderizado, input local, interfaz (VGUI).</td></tr>
+                        <tr><td style="color:#67e8f9; font-weight:bold;">SHARED</td><td>Configuraciones, utilidades comunes.</td></tr>
+                    </table>
+                    <pre><code><span class="kw">if</span> <span class="kw">SERVER</span> <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="str">"Servidor: Hola"</span>)
+<span class="kw">end</span>
+<span class="kw">if</span> <span class="kw">CLIENT</span> <span class="kw">then</span>
+    <span class="fn">print</span>(<span class="str">"Cliente: Hola"</span>)
+<span class="kw">end</span></code></pre>
+                </div>
+            </div>
+
+            <div class="doc-section" id="globals">
+                <div class="doc-header">
+                    <h2><i class="fas fa-globe"></i> 5. Funciones Globales</h2>
+                </div>
+                <div class="doc-content">
+                    <table>
+                        <tr><td><span class="fn">include</span>(path)</td><td>Ejecuta un archivo Lua (contexto actual).</td></tr>
+                        <tr><td><span class="fn">AddCSLuaFile</span>(path)</td><td>(SERVER) Envía archivo al cliente para descarga.</td></tr>
+                        <tr><td><span class="fn">CurTime</span>()</td><td>Tiempo del servidor en segundos.</td></tr>
+                        <tr><td><span class="fn">LocalPlayer</span>()</td><td>(CLIENT) El jugador local.</td></tr>
+                        <tr><td><span class="fn">IsValid</span>(obj)</td><td>Verifica si una entidad/objeto existe.</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="doc-section" id="libs">
+                <div class="doc-header">
+                    <h2><i class="fas fa-cubes"></i> 6. Librerías Principales</h2>
+                </div>
+                <div class="doc-content">
+                    <h4>6.1 Hook (Eventos)</h4>
+                    <table>
+                        <tr><td><span class="fn">hook.Add</span>(event, id, func)</td><td>Escucha un evento.</td></tr>
+                        <tr><td><span class="fn">hook.Remove</span>(event, id)</td><td>Deja de escuchar.</td></tr>
+                        <tr><td><span class="fn">hook.Run</span>(event, ...)</td><td>Ejecuta un evento propio.</td></tr>
+                    </table>
+
+                    <h4>6.2 Net (Red)</h4>
+                    <table>
+                        <tr><td><span class="fn">net.Start</span>(name)</td><td>Prepara mensaje.</td></tr>
+                        <tr><td><span class="fn">net.WriteString</span>(str)</td><td>Añade datos.</td></tr>
+                        <tr><td><span class="fn">net.Send</span>(ply) / SendToServer()</td><td>Envía el mensaje.</td></tr>
+                        <tr><td><span class="fn">net.Receive</span>(name, func)</td><td>Recibe mensaje.</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="doc-section" id="classes">
+                <div class="doc-header">
+                    <h2><i class="fas fa-user-astronaut"></i> 7. Clases Principales</h2>
+                </div>
+                <div class="doc-content">
+                    <h4>Player (Jugador)</h4>
+                    <table>
+                        <tr><td>ply:<span class="fn">Nick</span>()</td><td>Nombre.</td></tr>
+                        <tr><td>ply:<span class="fn">SteamID</span>()</td><td>ID de Steam.</td></tr>
+                        <tr><td>ply:<span class="fn">Health</span>() / SetHealth(v)</td><td>Vida.</td></tr>
+                        <tr><td>ply:<span class="fn">ChatPrint</span>(msg)</td><td>Mensaje al chat.</td></tr>
+                    </table>
+                    
+                    <h4>Entity (Entidad)</h4>
+                    <table>
+                        <tr><td>ent:<span class="fn">GetPos</span>()</td><td>Posición (Vector).</td></tr>
+                        <tr><td>ent:<span class="fn">GetModel</span>()</td><td>Modelo.</td></tr>
+                        <tr><td>ent:<span class="fn">Remove</span>()</td><td>Borrar entidad.</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="doc-section" id="hooks">
+                <div class="doc-header">
+                    <h2><i class="fas fa-paperclip"></i> 8. Hooks Importantes</h2>
+                </div>
+                <div class="doc-content">
+                    <table>
+                        <tr><td>PlayerInitialSpawn(ply)</td><td>Primer spawn (ideal para cargar datos).</td></tr>
+                        <tr><td>PlayerSpawn(ply)</td><td>Cada respawn.</td></tr>
+                        <tr><td>PlayerDeath(ply, inflictor, attacker)</td><td>Al morir.</td></tr>
+                        <tr><td>PlayerSay(ply, text)</td><td>Chat.</td></tr>
+                        <tr><td>Think()</td><td>Cada frame/tick (usar con cuidado).</td></tr>
+                        <tr><td>HUDPaint()</td><td>(CLIENT) Dibujar en pantalla 2D.</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="doc-section" id="vgui">
+                <div class="doc-header">
+                    <h2><i class="fas fa-window-maximize"></i> 11. Sistema VGUI / Derma</h2>
+                </div>
+                <div class="doc-content">
+                    <p>Creación de interfaces gráficas.</p>
+                    <pre><code><span class="kw">local</span> frame = <span class="fn">vgui.Create</span>(<span class="str">"DFrame"</span>)
+frame:<span class="fn">SetSize</span>(<span class="num">300</span>, <span class="num">200</span>)
+frame:<span class="fn">Center</span>()
+frame:<span class="fn">SetTitle</span>(<span class="str">"Menú"</span>)
+frame:<span class="fn">MakePopup</span>()
+
+<span class="kw">local</span> btn = <span class="fn">vgui.Create</span>(<span class="str">"DButton"</span>, frame)
+btn:<span class="fn">SetText</span>(<span class="str">"Click"</span>)
+btn:<span class="fn">Dock</span>(TOP)</code></pre>
+                </div>
+            </div>
+
+            <div class="doc-section" id="draw">
+                <div class="doc-header">
+                    <h2><i class="fas fa-paint-brush"></i> 12. Renderizado (CLIENT)</h2>
+                </div>
+                <div class="doc-content">
+                    <table>
+                        <tr><td><span class="fn">draw.SimpleText</span>(txt, font, x, y, col)</td><td>Texto rápido.</td></tr>
+                        <tr><td><span class="fn">draw.RoundedBox</span>(rad, x, y, w, h, col)</td><td>Caja redondeada.</td></tr>
+                        <tr><td><span class="fn">surface.SetDrawColor</span>(r,g,b,a)</td><td>Color para formas.</td></tr>
+                        <tr><td><span class="fn">surface.DrawRect</span>(x, y, w, h)</td><td>Rectángulo simple.</td></tr>
+                    </table>
+                </div>
+            </div>
+
+             <div class="doc-section" id="3d2d">
+                <div class="doc-header">
+                    <h2><i class="fas fa-cube"></i> 13. Renderizado 3D2D</h2>
+                </div>
+                <div class="doc-content">
+                    <p>Dibuja en el mundo 3D como si fuera 2D. Usar en <code>PostDrawOpaqueRenderables</code>.</p>
+                    <pre><code><span class="fn">cam.Start3D2D</span>(pos, ang, <span class="num">0.1</span>)
+    <span class="fn">draw.SimpleText</span>(<span class="str">"Texto Flotante"</span>, <span class="str">"Default"</span>, <span class="num">0</span>, <span class="num">0</span>, <span class="fn">Color</span>(<span class="num">255</span>,<span class="num">0</span>,<span class="num">0</span>))
+<span class="fn">cam.End3D2D</span>()</code></pre>
+                </div>
+            </div>
+
+            <div class="doc-section" id="utils">
+                <div class="doc-header">
+                    <h2><i class="fas fa-tools"></i> 15. Utilidades</h2>
+                </div>
+                <div class="doc-content">
+                    <table>
+                        <tr><td><span class="fn">util.TraceLine</span>(data)</td><td>Raycast (detección de colisión).</td></tr>
+                        <tr><td><span class="fn">util.TableToJSON</span>(tbl)</td><td>Serializar tabla a texto.</td></tr>
+                        <tr><td><span class="fn">string.Explode</span>(sep, str)</td><td>Separar texto en tabla.</td></tr>
+                        <tr><td><span class="fn">math.Clamp</span>(val, min, max)</td><td>Limitar valor.</td></tr>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <footer>
+        <p>Documentación recopilada para PeladosRP | Estilo UI "Midnight" inspirado en ULX</p>
+    </footer>
+
+    <script>
+        // Funcionalidad de Búsqueda en tiempo real
+        const searchInput = document.getElementById('searchInput');
+        const sections = document.querySelectorAll('.doc-section');
+
+        searchInput.addEventListener('keyup', (e) => {
+            const term = e.target.value.toLowerCase();
+
+            sections.forEach(section => {
+                const text = section.innerText.toLowerCase();
+                if(text.includes(term)) {
+                    section.classList.remove('hidden');
+                    // Opcional: Resaltar coincidencia visualmente podría ir aquí
+                } else {
+                    section.classList.add('hidden');
+                }
+            });
+        });
+
+        // Navegación suave
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>
